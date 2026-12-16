@@ -59,9 +59,16 @@ body::before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   #choose{margin-top:16px;padding-top:14px;border-top:1px solid rgba(203,213,225,.35);
     font-size:12px;letter-spacing:2px;color:#cbd5e1;text-align:center}
   #btnrow{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:12px}
-  #goldbtn{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin-right:10px;padding:14px 6px;
-    border:1px solid #39454f;border-radius:8px;background:rgba(100,116,139,.35);
-    color:#9aa6b2;font-size:16px;font-weight:bold;letter-spacing:2px}
+  #goldbtn{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin-right:10px;padding:16px 6px;
+    border:2px solid #f5c542;border-radius:10px;background:rgba(40,30,3,.65);
+    color:#f5c542;font-size:18px;font-weight:bold;letter-spacing:2px;
+    -webkit-box-shadow:0 0 24px rgba(245,197,66,.55),inset 0 0 18px rgba(245,197,66,.25);
+    box-shadow:0 0 24px rgba(245,197,66,.55),inset 0 0 18px rgba(245,197,66,.25)}
+  #goldbtn:focus{outline:3px solid #fde68a;background:rgba(60,45,5,.75)}
+  #goldbtn[disabled]{color:#9aa6b2;border-color:#39454f;background:rgba(3,12,30,.5);
+    -webkit-box-shadow:none;box-shadow:none}
+  #goldbtn.done{color:#62e28e;border-color:#2f8151}
+  #goldbtn.bad{color:#ff756d;border-color:#7a3834}
   #gobtn{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin-top:0;width:auto;max-width:none;
     padding:14px 6px;border-radius:8px;font-size:20px}
   #note{margin-top:10px;font-size:12px;color:#94A3B8;text-align:center}
@@ -96,10 +103,10 @@ body::before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-ind
     <div class="row"><span>Cache</span><b>&mdash;</b></div>
     <div id="choose">CHOOSE PAYLOAD (PRESS X)</div>
     <div id="btnrow">
-      <button id="goldbtn" disabled title="coming soon">GOLDHEN</button>
+      <button id="goldbtn" disabled>GOLDHEN</button>
       <button id="gobtn" disabled>WAIT</button>
     </div>
-    <div id="note">HEN only on 14.04 &middot; GOLDHEN coming soon</div>
+    <div id="note">HEN / GOLDHEN v2.4b19 on 14.04</div>
     <div id="rail"><div id="fill"></div></div>
     <div id="gostat"></div>
     <div id="credits">Credits: SaudiDos &middot; Mansour &middot; SiSTRo &middot; GoldHEN &middot; Scene-Collective</div>
@@ -142,7 +149,8 @@ p.className="grn";if(b.className==="bad")p.className="bad";},400);})();
 
 <script>
 (function(){
-  var b=document.getElementById("gobtn"),s=document.getElementById("gostat"),
+  var b=document.getElementById("gobtn"),g=document.getElementById("goldbtn"),
+      s=document.getElementById("gostat"),
       f=document.getElementById("fill"),armed=false,pressed=false;
 
   function get(u,cb){
@@ -166,6 +174,7 @@ p.className="grn";if(b.className==="bad")p.className="bad";},400);})();
         armed=true;clearInterval(arm);
         if(window.__cleanBar)window.__cleanBar();   /* settings are read; tidy up */
         b.disabled=false;b.textContent="JB";s.textContent="";
+        if(g)g.disabled=false;
         try{b.focus();}catch(e){}
       }
     });
@@ -175,13 +184,15 @@ p.className="grn";if(b.className==="bad")p.className="bad";},400);})();
     }
   },1000);
 
-  b.onclick=function(){
-    if(b.disabled||pressed)return;
-    pressed=true;b.disabled=true;b.textContent="RUN";
+  function start(payload){
+    if(pressed)return;
+    pressed=true;b.disabled=true;if(g)g.disabled=true;
+    var btn=(payload==="goldhen"&&g)?g:b;
+    btn.textContent="RUN";
     s.className="";s.textContent="";
-    get("/jb",function(st,j){
+    get("/jb?payload="+payload,function(st,j){
       if(!j||!j.ok){
-        b.className="bad";s.className="bad";
+        btn.className="bad";s.className="bad";
         s.textContent=(j&&j.why)||("http "+st);
         return;
       }
@@ -191,22 +202,24 @@ p.className="grn";if(b.className==="bad")p.className="bad";},400);})();
           var tot=k.total||7;
           f.style.width=Math.round((k.step||0)/tot*100)+"%";
           if(k.state==="running"){
-            b.textContent="RUN "+(k.step||0)+"/"+tot;
+            btn.textContent="RUN "+(k.step||0)+"/"+tot;
             s.textContent=k.phase||"";
           }else if(k.state==="done"){
             clearInterval(poll);
             f.className="done";f.style.width="100%";
-            b.className="done";b.textContent="DONE";
+            btn.className="done";btn.textContent="DONE";
             s.className="ok";s.textContent="";
           }else if(k.state==="failed"){
             clearInterval(poll);
-            f.className="bad";b.className="bad";b.textContent="STOP";
+            f.className="bad";btn.className="bad";btn.textContent="STOP";
             s.className="bad";s.textContent=k.err||"stopped";
           }
         });
       },1000);
     });
-  };
+  }
+  b.onclick=function(){ if(!b.disabled)start("hen"); };
+  if(g)g.onclick=function(){ if(!g.disabled)start("goldhen"); };
 })();
 </script>
 
