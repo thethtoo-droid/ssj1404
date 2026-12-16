@@ -26,12 +26,23 @@
   var STAGES = [
     { label: "kernel chain + .text patches", file: "stages/01_fire_bh.js",
       gates: ['"JLE":true', '"bad":0,"sy_call":true'] },
-    { label: "safe-exit gate", retryMs: 120000,
+    /* Gate on safe:true, NOT verdict text. Real PS4 2026-12-17:
+       {"safe":true,"verdict":"NO-WINDOW","method":"jle -> jmp ..."}.
+       Stage 1's JLE branch sets VERDICT=SAFE-TO-DIE + __SR_SAFE=true
+       after the .text patch verifies; then srRun("post-kexec") checks
+       the physical window BEFORE its already-safe skip, and its
+       NO-WINDOW early return overwrites VERDICT (same object) without
+       clearing __SR_SAFE. NO-WINDOW only means the fallback pinning
+       path is unavailable -- unneeded once the jle->jmp patch makes
+       the DMEM release walk unreachable. H4.go() likewise checks
+       only window.__SR_SAFE. Original serve_1404.py has the same
+       verdict gate and would fail identically on this console. */
+    { label: "safe-exit gate", retryMs: 30000,
       lit: "(function(){return JSON.stringify({safe:window.__SR_SAFE===true," +
            "verdict:(window.__SR&&window.__SR.VERDICT)||null," +
            "method:(window.__SR&&window.__SR.method)||null," +
            "bad:(window.__SR&&window.__SR.bad)});})()",
-      gates: ['"verdict":"SAFE-TO-DIE"'] },
+      gates: ['"safe":true'] },
     { label: "HEN loader", file: "stages/02_hen_def.js", gates: ["H4 ready"] },
     { label: "payload allowlist", lit: "H4.load()", gates: ['"passed":true'] },
     { label: "map RWX + copy", lit: "H4.mapit()", gates: ['"spotBad":0'] },
