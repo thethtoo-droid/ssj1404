@@ -26,9 +26,11 @@
   var STAGES = [
     { label: "kernel chain + .text patches", file: "stages/01_fire_bh.js",
       gates: ['"JLE":true', '"bad":0,"sy_call":true'] },
-    { label: "safe-exit gate",
+    { label: "safe-exit gate", retryMs: 120000,
       lit: "(function(){return JSON.stringify({safe:window.__SR_SAFE===true," +
-           "verdict:(window.__SR&&window.__SR.VERDICT)||null});})()",
+           "verdict:(window.__SR&&window.__SR.VERDICT)||null," +
+           "method:(window.__SR&&window.__SR.method)||null," +
+           "bad:(window.__SR&&window.__SR.bad)});})()",
       gates: ['"verdict":"SAFE-TO-DIE"'] },
     { label: "HEN loader", file: "stages/02_hen_def.js", gates: ["H4 ready"] },
     { label: "payload allowlist", lit: "H4.load()", gates: ['"passed":true'] },
@@ -105,7 +107,9 @@
     }
     var st = STAGES[i];
     jb.step = i + 1; jb.phase = st.label; jb.state = "running";
+    var deadline = now() + (st.retryMs || 0), attempt = 0;
     var send = function (text) {
+      attempt++;
       var timeoutMs = st.file ? 600000 : 180000;
       var timer = setTimeout(function () {
         if (!resultWaiter) return;
@@ -116,12 +120,18 @@
       resultWaiter = function (raw) {
         clearTimeout(timer);
         var good = gatesPass(st.gates, raw);
+        if (!good && st.retryMs && now() < deadline) {
+          jb.phase = st.label + " retry " + attempt + ": " +
+                     String(raw).slice(0, 160);
+          setTimeout(function () { send(text); }, 3000);
+          return;
+        }
         jb.steps.push({ n: i + 1, label: st.label, ok: good,
                         res: String(raw).slice(0, 400) });
         if (!good) {
           jb.state = "failed"; jb.ok = false;
           jb.err = "step " + (i + 1) + " (" + st.label +
-                   "): answer does not contain gate -- stopping";
+                   ") gate failed, answer: " + String(raw).slice(0, 300);
           return;
         }
         runStage(i + 1);
