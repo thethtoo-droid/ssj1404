@@ -45,6 +45,42 @@ body::before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   #ps-symbols .s8{left:93%;font-size:20px;-webkit-animation-duration:12s;animation-duration:12s;-webkit-animation-delay:7s;animation-delay:7s}
   @-webkit-keyframes psrun{from{-webkit-transform:translateY(0) rotate(0deg);opacity:0}12%{opacity:1}88%{opacity:1}to{-webkit-transform:translateY(-115vh) rotate(300deg);opacity:0}}
   @keyframes psrun{from{transform:translateY(0) rotate(0deg);opacity:0}12%{opacity:1}88%{opacity:1}to{transform:translateY(-115vh) rotate(300deg);opacity:0}}
+
+  main{-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;
+    -webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end;padding:20px 20px 6vh 5vw}
+  #panel{width:400px;max-width:88vw;background:rgba(3,10,25,.68);border:1px solid rgba(56,189,248,.35);
+    border-radius:14px;padding:20px 24px;text-align:left}
+  #phead{font-size:13px;letter-spacing:3px;color:#cbd5e1;text-align:center;margin-bottom:14px}
+  #panel .row{display:-webkit-box;display:-webkit-flex;display:flex;
+    -webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;
+    font-size:16px;padding:3px 0;color:#eef3f7}
+  #panel .row b{font-weight:bold}
+  .grn{color:#4ade80} .bad{color:#ff756d}
+  #choose{margin-top:16px;padding-top:14px;border-top:1px solid rgba(203,213,225,.35);
+    font-size:12px;letter-spacing:2px;color:#cbd5e1;text-align:center}
+  #btnrow{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:12px}
+  #goldbtn{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin-right:10px;padding:14px 6px;
+    border:1px solid #39454f;border-radius:8px;background:rgba(100,116,139,.35);
+    color:#9aa6b2;font-size:16px;font-weight:bold;letter-spacing:2px}
+  #gobtn{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin-top:0;width:auto;max-width:none;
+    padding:14px 6px;border-radius:8px;font-size:20px}
+  #note{margin-top:10px;font-size:12px;color:#94A3B8;text-align:center}
+  #rail{width:100%;max-width:none;margin-top:14px}
+  #credits{margin-top:12px;font-size:11px;color:#64748B;text-align:center}
+
+  /* Whole panel moved to right side over PS cubes/logo (logo centre ~76% x, ~67% y) */
+  #panel{position:fixed;left:76%;top:60%;z-index:5;width:380px;max-width:42vw;
+    -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+    background:rgba(3,10,25,.62);
+    -webkit-box-shadow:0 0 30px rgba(56,189,248,.35);box-shadow:0 0 30px rgba(56,189,248,.35)}
+  #gobtn{position:static;-webkit-transform:none;transform:none;
+    -webkit-box-flex:1;-webkit-flex:1;flex:1;width:auto;min-width:0;max-width:none;margin:0;
+    padding:16px 6px;background:rgba(3,12,30,.65);border:2px solid #38BDF8;border-radius:10px;
+    font-size:24px;letter-spacing:4px;
+    -webkit-box-shadow:0 0 24px rgba(56,189,248,.85),inset 0 0 18px rgba(56,189,248,.35);
+    box-shadow:0 0 24px rgba(56,189,248,.85),inset 0 0 18px rgba(56,189,248,.35)}
+  #gobtn:focus{outline:3px solid #7dd3fc;background:rgba(8,30,60,.75)}
+  #gobtn[disabled]{background:rgba(3,12,30,.5)}
 </style>
 </head>
 <body>
@@ -52,11 +88,30 @@ body::before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-ind
 <div id="state"></div><div id="out"></div>
 <div id="ps-symbols"><span class="s1">&#9651;</span><span class="s2">&#9675;</span><span class="s3">&#10005;</span><span class="s4">&#9633;</span><span class="s5">&#9651;</span><span class="s6">&#9675;</span><span class="s7">&#10005;</span><span class="s8">&#9633;</span></div>
 <main>
-  <h1><span style="color:#fff;text-shadow:0 2px 12px #000">SSJ-</span><span style="color:#ff2a2a;text-shadow:0 2px 12px #000">1404HAN</span></h1><div style="color:#94A3B8;font-size:14px;margin-top:6px">SEAGULL STUDIO · By ThetHtooAung</div><div style="color:#cbd5e1;font-size:15px;margin-top:14px;text-align:center">JB ပေါ်လာရင် တစ်ချက်ပဲ နှိပ်ပါ။ Refresh / Back မနှိပ်ပါနဲ့။</div>
-  <button id="gobtn" disabled>WAIT</button>
-  <div id="rail"><div id="fill"></div></div>
-  <div id="gostat"></div><div style="color:#64748B;font-size:12px;margin-top:26px;text-align:center">Credits: SaudiDos · Mansour · SiSTRo · GoldHEN · Scene-Collective</div>
+  <div id="panel">
+    <div id="phead">SSJ1404 &nbsp;|&nbsp; 14.04</div>
+    <div class="row"><span>Firmware</span><b>14.04</b></div>
+    <div class="row"><span>Support</span><b class="grn">Supported</b></div>
+    <div class="row"><span>Status</span><b class="grn" id="pstatus">WAIT</b></div>
+    <div class="row"><span>Cache</span><b>&mdash;</b></div>
+    <div id="choose">CHOOSE PAYLOAD (PRESS X)</div>
+    <div id="btnrow">
+      <button id="goldbtn" disabled title="coming soon">GOLDHEN</button>
+      <button id="gobtn" disabled>WAIT</button>
+    </div>
+    <div id="note">HEN only on 14.04 &middot; GOLDHEN &#4116;&#4148;&#4097;&#4151;&#4116;&#4141;</div>
+    <div id="rail"><div id="fill"></div></div>
+    <div id="gostat"></div>
+    <div id="credits">Credits: SaudiDos &middot; Mansour &middot; SiSTRo &middot; GoldHEN &middot; Scene-Collective</div>
+  </div>
 </main>
+<script>
+(function(){var b=document.getElementById("gobtn"),p=document.getElementById("pstatus");
+setInterval(function(){var t=b.textContent||"WAIT";
+p.textContent=(t==="JB")?"Ready":t;
+p.className="grn";if(b.className==="bad")p.className="bad";},400);})();
+</script>
+
 
 <script>
 /* ES5 ONLY on purpose: this runs before anything else on the console.
